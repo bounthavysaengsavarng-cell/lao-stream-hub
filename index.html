@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="lo">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LAO STREAM HUB - ເຕີມແອັບເບິ່ງໜັງທຸກແພັດຟອມ</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Lao:wght@300;400;600;700;800&family=Prompt:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Noto Sans Lao', 'Prompt', sans-serif;
+      background-color: #090d16;
+      color: #f8fafc;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Navbar -->
+  <nav class="sticky top-0 z-40 bg-[#090d16]/90 backdrop-blur-md border-b border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2">
+        <span class="text-2xl">🍿</span>
+        <span class="text-xl font-extrabold tracking-wide bg-gradient-to-r from-red-500 to-amber-500 bg-clip-text text-transparent">
+          LAO STREAM HUB
+        </span>
+      </div>
+
+      <!-- ຊ່ອງຄົ້ນຫາໜັງ -->
+      <div class="relative w-full md:w-72 order-3 md:order-2">
+        <input
+          type="text"
+          id="search-input"
+          oninput="handleSearch()"
+          placeholder="ຄົ້ນຫາຊື່ໜັງ ຫຼື ແພັດຟອມ..."
+          class="w-full bg-slate-900 border border-slate-700 rounded-full py-2 px-4 pl-10 text-sm focus:outline-none focus:border-red-500"
+        >
+        <span class="absolute left-3.5 top-2.5 text-slate-400 text-sm">🔍</span>
+      </div>
+
+      <!-- ປຸ່ມປ່ຽນພາສາ & ຕິດຕໍ່ແອັດມິນ -->
+      <div class="flex items-center gap-2.5 order-2 md:order-3">
+        <div class="flex bg-slate-900 border border-slate-700 rounded-full p-1 text-xs font-bold">
+          <button onclick="setLanguage('lo')" id="lang-lo" class="px-2.5 py-1 rounded-full bg-red-600 text-white transition">ລາວ</button>
+          <button onclick="setLanguage('th')" id="lang-th" class="px-2.5 py-1 rounded-full text-slate-400 hover:text-white transition">ไทย</button>
+          <button onclick="setLanguage('en')" id="lang-en" class="px-2.5 py-1 rounded-full text-slate-400 hover:text-white transition">EN</button>
+        </div>
+
+        <button onclick="openSupport()" id="nav-support-btn" class="bg-green-600 hover:bg-green-700 text-white px-3.5 py-1.5 rounded-full text-xs md:text-sm font-bold transition">
+          💬 ຕິດຕໍ່ແອັດມິນ
+        </button>
+      </div>
+    </div>
+
+    <!-- ແຖບສະແດງສະຖານະແອັດມິນ -->
+    <div class="bg-slate-900/80 border-t border-slate-800/80 py-1.5 px-4 text-center">
+      <span id="admin-status-badge" class="text-xs font-bold"></span>
+    </div>
+  </nav>
+
+  <!-- Hero Banner -->
+  <header class="relative bg-gradient-to-b from-red-950/40 via-[#090d16] to-[#090d16] py-12 px-4 border-b border-slate-800/60">
+    <div class="max-w-4xl mx-auto text-center">
+      <span id="hero-badge" class="inline-block bg-red-500/20 text-red-400 border border-red-500/30 text-xs font-bold px-3 py-1 rounded-full mb-4">
+        ⚡ ລະບົບບໍລິການ 24 ຊົ່ວໂມງ • ຮັບປະກັນຕະຫຼອດອາຍຸການໃຊ້ງານ
+      </span>
+      <h1 class="text-3xl md:text-5xl font-extrabold mb-4 leading-tight">
+        <span id="hero-title-1">ລວມທຸກແອັບເບິ່ງໜັງດັງ</span> <br class="hidden md:block">
+        <span id="hero-title-2" class="text-red-500">ເຕີມງ່າຍ ລາຄາປະຢັດ ພາບຄົມຊັດ 4K</span>
+      </h1>
+      <p id="hero-subtitle" class="text-slate-400 text-sm md:text-base max-w-2xl mx-auto mb-8">
+        ເລືອກໜັງທີ່ເຈົ້າຢາກເບິ່ງ ຫຼື ເລືອກແພັກເກັດແອັບທີ່ຕ້ອງການ ຮອງຮັບທັງມືຖື, ຄອມພິວເຕີ, iPad ແລະ Smart TV
+      </p>
+      <div class="flex flex-wrap justify-center gap-3">
+        <a href="#movies" id="hero-btn-movies" class="bg-red-600 hover:bg-red-700 px-6 py-3 rounded-xl font-bold shadow-lg shadow-red-600/30 transition">
+          🎬 ເລືອກເບິ່ງລາຍການໜັງ
+        </a>
+        <a href="#packages" id="hero-btn-packages" class="bg-slate-800 hover:bg-slate-700 px-6 py-3 rounded-xl font-bold border border-slate-700 transition">
+          💎 ເບິ່ງລາຄາທຸກແພັດຟອມ
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 py-10 flex-1 w-full">
+
+    <!-- ແຖບເລືອກແພັດຟອມ -->
+    <section class="mb-8">
+      <div class="flex items-center justify-between mb-3">
+        <h2 id="platform-section-title" class="text-lg font-bold text-slate-200">📌 ເລືອກຕາມແພັດຟອມ</h2>
+        <span id="movie-count" class="text-xs text-slate-400"></span>
+      </div>
+      <div id="platform-tabs" class="flex gap-2.5 overflow-x-auto no-scrollbar pb-2"></div>
+    </section>
+
+    <!-- ແຖບເລືອກໝວດໜັງ -->
+    <section class="mb-10">
+      <div class="flex items-center justify-between mb-3">
+        <h2 id="category-section-title" class="text-base font-bold text-slate-300">🎭 ເລືອກຕາມໝວດໜັງ</h2>
+      </div>
+      <div id="category-tabs" class="flex gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+    </section>
+
+    <!-- ລາຍການໜັງພ້ອມຮູບ ແລະ ຊື່ -->
+    <section id="movies" class="mb-16">
+      <div class="flex items-center justify-between mb-6">
+        <h2 id="movies-section-title" class="text-2xl font-extrabold border-l-4 border-red-500 pl-3">
+          🍿 ໜັງ ແລະ ຊີຣີຍອດນິຍົມ
+        </h2>
+      </div>
+
+      <div id="movie-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-5"></div>
+
+      <div id="empty-state" class="hidden text-center py-16 bg-slate-900/50 rounded-2xl border border-slate-800">
+        <p class="text-4xl mb-3">😕</p>
+        <p id="empty-title" class="text-lg font-bold">ບໍ່ພົບໜັງທີ່ເຈົ້າຄົ້ນຫາ</p>
+        <p id="empty-desc" class="text-sm text-slate-400 mt-1">ລອງຄົ້ນຫາດ້ວຍຊື່ອື່ນ ຫຼື ກົດເລືອກ "ທັງໝົດ"</p>
+      </div>
+    </section>
+
+    <!-- ຕາຕະລາງລາຄາແພັກເກັດທຸກແພັດຟອມ -->
+    <section id="packages" class="mb-12">
+      <div class="mb-6">
+        <h2 id="packages-section-title" class="text-2xl font-extrabold border-l-4 border-amber-500 pl-3">
+          💳 ຕາຕະລາງລາຄາເຕີມທຸກແພັດຟອມ
+        </h2>
+        <p id="packages-section-desc" class="text-sm text-slate-400 mt-1 pl-4">ເລືອກແພັກເກັດທີ່ຕ້ອງການແລ້ວກົດສັ່ງຊື້ໄດ້ທັນທີ</p>
+      </div>
+
+      <div id="package-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5"></div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-slate-950 border-t border-slate-800 py-8 px-4 text-center text-sm text-slate-400">
+    <p class="font-bold text-slate-200 mb-1">LAO STREAM HUB</p>
+    <p id="footer-text">ບໍລິການເຕີມແອັບເບິ່ງໜັງອອນລາຍ • ເປີດໃຫ້ບໍລິການທຸກວັນ 08:00 - 24:00 ໂມງ</p>
+  </footer>
+
+  <!-- Modal ໜ້າຕ່າງຊຳລະເງິນ -->
+  <div id="checkout-modal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full p-6 relative shadow-2xl">
+      <button onclick="closeModal()" class="absolute top-4 right-4 text-slate-400 hover:text-white text-xl font-bold">✕</button>
+
+      <div class="text-center mb-4">
+        <span id="modal-step-badge" class="bg-green-500/20 text-green-400 text-xs font-bold px-3 py-1 rounded-full">ຂັ້ນຕອນການຊຳລະເງິນ</span>
+        <h3 class="text-xl font-extrabold mt-2" id="modal-item-name">ຊື່ແພັກເກັດ</h3>
+        <p class="text-2xl font-extrabold text-amber-400 mt-1" id="modal-item-price">0 LAK</p>
+      </div>
+
+      <div class="bg-white p-4 rounded-xl text-center mb-4">
+        <img id="qr-image" src="" alt="QR Code" class="w-44 h-44 mx-auto">
+        <p id="modal-scan-text" class="text-slate-900 font-bold text-sm mt-2">ສະແກນ QR Code ເພື່ອໂອນເງິນ</p>
+        <p class="text-slate-600 text-xs" id="bank-account-text"></p>
+      </div>
+
+      <button onclick="copyAccount()" id="modal-copy-btn" class="w-full py-2 mb-3 bg-slate-800 hover:bg-slate-700 border border-slate-600 rounded-xl text-xs font-bold transition">
+        📋 ກັອບປີ້ເລກບັນຊີທະນາຄານ
+      </button>
+
+      <div class="mb-4">
+        <label id="modal-contact-label" class="block text-xs text-slate-400 mb-1">ເບີ WhatsApp ຫຼື Email ຂອງທ່ານ (ເພື່ອຮັບລະຫັດເຂົ້າເບິ່ງ):</label>
+        <input type="text" id="customer-contact" placeholder="020 5555xxxx / name@gmail.com" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-green-500">
+      </div>
+
+      <button onclick="sendToWhatsApp()" id="modal-whatsapp-btn" class="w-full py-3 bg-green-600 hover:bg-green-700 rounded-xl font-bold text-white shadow-lg shadow-green-600/30 transition flex items-center justify-center gap-2">
+        ✅ ໂອນແລ້ວ • ສົ່ງສະລິບທາງ WhatsApp
+      </button>
+    </div>
+  </div>
+
+  <script>
+    const SHOP_CONFIG = {
+      whatsappNumber: "8562055555555",
+      isAdminAwake: true,
+      bankName: "BCEL One",
+      accountName: "LAO STREAM SHOP",
+      accountNumber: "010-12-00-12345678",
+      qrCodeUrl: "https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=LAO-STREAM-SHOP-BCEL-ONE"
+    };
+
+    const TRANSLATIONS = {
+      lo: {
+        searchPlaceholder: "ຄົ້ນຫາຊື່ໜັງ ຫຼື ແພັດຟອມ...",
+        supportBtn: "💬 ຕິດຕໍ່ແອັດມິນ",
+        adminAwake: "🟢 ແອັດມິນຕື່ນແລ້ວ (ພ້ອມໃຫ້ບໍລິການ)",
+        adminAsleep: "😴 ແອັດມິນຍັງບໍ່ທັນຕື່ນ (ສາມາດຝາກອໍເດີ້ໄວ້ໄດ້)",
+        heroBadge: "⚡ ລະບົບບໍລິການ 24 ຊົ່ວໂມງ • ຮັບປະກັນຕະຫຼອດອາຍຸການໃຊ້ງານ",
+        heroTitle1: "ລວມທຸກແອັບເບິ່ງໜັງດັງ",
+        heroTitle2: "ເຕີມງ່າຍ ລາຄາປະຢັດ ພາບຄົມຊັດ 4K",
+        heroSubtitle: "ເລືອກໜັງທີ່ເຈົ້າຢາກເບິ່ງ ຫຼື ເລືອກແພັກເກັດແອັບທີ່ຕ້ອງການ ຮອງຮັບທັງມືຖື, ຄອມພິວເຕີ, iPad ແລະ Smart TV",
+        heroBtnMovies: "🎬 ເລືອກເບິ່ງລາຍການໜັງ",
+        heroBtnPackages: "💎 ເບິ່ງລາຄາທຸກແພັດຟອມ",
+        platformTitle: "📌 ເລືອກຕາມແພັດຟອມ",
+        categoryTitle: "🎭 ເລືອກຕາມໝວດໜັງ",
+        categories: { ALL: "ທັງໝົດ", THAI: "ໜັງໄທ", INTL: "ໜັງຕ່າງປະເທດ", SERIES: "ຊີຣີ", ANIME: "ອະນິເມະ" },
+        allTab: "ທັງໝົດ",
+        showingCount: (n) => `ສະແດງ ${n} ລາຍການ`,
+        moviesTitle: "🍿 ໜັງ ແລະ ຊີຣີຍອດນິຍົມ",
+        emptyTitle: "ບໍ່ພົບໜັງທີ່ເຈົ້າຄົ້ນຫາ",
+        emptyDesc: "ລອງຄົ້ນຫາດ້ວຍຊື່ອື່ນ ຫຼື ກົດເລືອກ 'ທັງໝົດ'",
+        topupStart: "ເຕີມ",
+        startFrom: "ເລີ່ມຕົ້ນ:",
+        orderMovieBtn: "🛒 ເຕີມເບິ່ງເລື່ອງນີ້",
+        packagesTitle: "💳 ຕາຕະລາງລາຄາເຕີມທຸກແພັດຟອມ",
+        packagesDesc: "ເລືອກແພັກເກັດທີ່ຕ້ອງການແລ້ວກົດສັ່ງຊື້ໄດ້ທັນທີ",
+        orderPkgBtn: "ສັ່ງຊື້ແພັກເກັດນີ້",
+        footerText: "ບໍລິການເຕີມແອັບເບິ່ງໜັງອອນລາຍ • ເປີດໃຫ້ບໍລິການທຸກວັນ 08:00 - 24:00 ໂມງ",
+        modalStep: "ຂັ້ນຕອນການຊຳລະເງິນ",
+        modalScan: "ສະແກນ QR Code ເພື່ອໂອນເງິນ",
+        modalCopy: "📋 ກັອບປີ້ເລກບັນຊີທະນາຄານ",
+        modalCopiedAlert: "ກັອບປີ້ເລກບັນຊີສຳເລັດແລ້ວ: ",
+        modalContactLabel: "ເບີ WhatsApp ຫຼື Email ຂອງທ່ານ (ເພື່ອຮັບລະຫັດເຂົ້າເບິ່ງ):",
+        modalWhatsappBtn: "✅ ໂອນແລ້ວ • ສົ່ງສະລິບທາງ WhatsApp",
+        waStatusAwake: "🟢 [ສະຖານະ: ແອັດມິນຕື່ນແລ້ວ]",
+        waStatusAsleep: "😴 [ສະຖານະ: ແອັດມິນຍັງບໍ່ທັນຕື່ນ - ຝາກອໍເດີ້ໄວ້]"
+      },
+      th: {
+        searchPlaceholder: "ค้นหาชื่อหนัง หรือ แพลตฟอร์ม...",
+        supportBtn: "💬 ติดต่อแอดมิน",
+        adminAwake: "🟢 แอดมินตื่นแล้ว (พร้อมให้บริการ)",
+        adminAsleep: "😴 แอดมินยังไม่ตื่น (สามารถฝากออเดอร์ไว้ได้)",
+        heroBadge: "⚡ บริการ 24 ชั่วโมง • รับประกันตลอดอายุการใช้งาน",
+        heroTitle1: "รวมทุกแอปดูหนังดัง",
+        heroTitle2: "เติมง่าย ราคาประหยัด ภาพคมชัด 4K",
+        heroSubtitle: "เลือกหนังที่คุณอยากดู หรือเลือกแพ็กเกจแอปที่ต้องการ รองรับทั้งมือถือ คอมพิวเตอร์ iPad และ Smart TV",
+        heroBtnMovies: "🎬 เลือกดูรายการหนัง",
+        heroBtnPackages: "💎 ดูราคาทุกแพลตฟอร์ม",
+        platformTitle: "📌 เลือกตามแพลตฟอร์ม",
+        categoryTitle: "🎭 เลือกตามหมวดหนัง",
+        categories: { ALL: "ทั้งหมด", THAI: "หนังไทย", INTL: "หนังต่างประเทศ", SERIES: "ซีรีส์", ANIME: "อนิเมะ" },
+        allTab: "ทั้งหมด",
+        showingCount: (n) => `แสดง ${n} รายการ`,
+        moviesTitle: "🍿 หนังและซีรีส์ยอดนิยม",
+        emptyTitle: "ไม่พบหนังที่คุณค้นหา",
+        emptyDesc: "ลองค้นหาด้วยชื่ออื่น หรือกดเลือก 'ทั้งหมด'",
+        topupStart: "เติม",
+        startFrom: "เริ่มต้น:",
+        orderMovieBtn: "🛒 เติมดูเรื่องนี้",
+        packagesTitle: "💳 ตารางราคาเติมทุกแพลตฟอร์ม",
+        packagesDesc: "เลือกแพ็กเกจที่ต้องการแล้วกดสั่งซื้อได้ทันที",
+        orderPkgBtn: "สั่งซื้อแพ็กเกจนี้",
+        footerText: "บริการเติมแอปดูหนังออนไลน์ • เปิดให้บริการทุกวัน 08:00 - 24:00 น.",
+        modalStep: "ขั้นตอนการชำระเงิน",
+        modalScan: "สแกน QR Code เพื่อโอนเงิน",
+        modalCopy: "📋 คัดลอกเลขบัญชีธนาคาร",
+        modalCopiedAlert: "คัดลอกเลขบัญชีเรียบร้อยแล้ว: ",
+        modalContactLabel: "เบอร์ WhatsApp หรือ Email ของคุณ (เพื่อรับรหัสเข้าใช้งาน):",
+        modalWhatsappBtn: "✅ โอนแล้ว • ส่งสลิปทาง WhatsApp",
+        waStatusAwake: "🟢 [สถานะ: แอดมินตื่นแล้ว]",
+        waStatusAsleep: "😴 [สถานะ: แอดมินยังไม่ตื่น - ฝากออเดอร์ไว้]"
+      },
+      en: {
+        searchPlaceholder: "Search movies or platforms...",
+        supportBtn: "💬 Contact Admin",
+        adminAwake: "🟢 Admin is Awake (Online & Ready)",
+        adminAsleep: "😴 Admin is Sleeping (Leave an order anytime)",
+        heroBadge: "⚡ 24/7 Service • Full Warranty Included",
+        heroTitle1: "All Popular Streaming Apps",
+        heroTitle2: "Easy Top-up, Best Price, 4K Ultra HD",
+        heroSubtitle: "Pick your favorite movie or choose a subscription plan. Works on Mobile, PC, iPad, and Smart TV.",
+        heroBtnMovies: "🎬 Browse Movies",
+        heroBtnPackages: "💎 View All Prices",
+        platformTitle: "📌 Filter by Platform",
+        categoryTitle: "🎭 Filter by Category",
+        categories: { ALL: "All", THAI: "Thai", INTL: "International", SERIES: "Series", ANIME: "Anime" },
+        allTab: "All",
+        showingCount: (n) => `Showing ${n} items`,
+        moviesTitle: "🍿 Popular Movies & Series",
+        emptyTitle: "No movies found",
+        emptyDesc: "Try searching another title or select 'All'",
+        topupStart: "Top up",
+        startFrom: "from:",
+        orderMovieBtn: "🛒 Watch This Title",
+        packagesTitle: "💳 Streaming Subscription Plans",
+        packagesDesc: "Select your preferred plan and order instantly",
+        orderPkgBtn: "Order This Plan",
+        footerText: "Online Streaming Top-up Service • Open Daily 08:00 - 24:00",
+        modalStep: "Payment Checkout",
+        modalScan: "Scan QR Code to Pay",
+        modalCopy: "📋 Copy Bank Account Number",
+        modalCopiedAlert: "Account number copied: ",
+        modalContactLabel: "Your WhatsApp or Email (to receive account details):",
+        modalWhatsappBtn: "✅ Paid • Send Slip via WhatsApp",
+        waStatusAwake: "🟢 [Status: Admin is Awake]",
+        waStatusAsleep: "😴 [Status: Admin is Sleeping - Pre-order]"
+      }
+    };
+
+    const PLATFORMS = [
+      { id: "ALL", color: "bg-red-600" },
+      { id: "Netflix", name: "Netflix", color: "bg-red-600" },
+      { id: "Disney+", name: "Disney+", color: "bg-blue-600" },
+      { id: "YouTube", name: "YouTube Premium", color: "bg-rose-600" },
+      { id: "HBO", name: "HBO GO / Max", color: "bg-purple-600" },
+      { id: "iQIYI", name: "iQIYI VIP", color: "bg-emerald-600" },
+      { id: "WeTV", name: "WeTV VIP", color: "bg-orange-500" },
+      { id: "Viu", name: "Viu Premium", color: "bg-amber-500" }
+    ];
+
+    const CATEGORIES = [
+      { id: "ALL", color: "bg-amber-500 text-slate-950" },
+      { id: "THAI", color: "bg-pink-600 text-white" },
+      { id: "INTL", color: "bg-indigo-600 text-white" },
+      { id: "SERIES", color: "bg-cyan-600 text-white" },
+      { id: "ANIME", color: "bg-violet-600 text-white" }
+    ];
+
+    const PACKAGES = [
+      {
+        platform: "Netflix",
+        title: { lo: "Netflix 4K (ຈໍສ່ວນຕົວ)", th: "Netflix 4K (จอส่วนตัว)", en: "Netflix 4K (Private Profile)" },
+        duration: { lo: "30 ວັນ", th: "30 วัน", en: "30 Days" },
+        price: "65,000 LAK",
+        badge: { lo: "ຂາຍດີອັນດັບ 1", th: "ขายดีอันดับ 1", en: "#1 Best Seller" },
+        color: "border-red-500/50", btn: "bg-red-600 hover:bg-red-700",
+        desc: {
+          lo: "ພາບຊັດ 4K Ultra HD • ມີພາກໄທ/ຊັບໄທ • ລັອກລະຫັດ PIN ສ່ວນຕົວ",
+          th: "ภาพชัด 4K Ultra HD • มีพากย์ไทย/ซับไทย • ล็อกรหัส PIN ส่วนตัว",
+          en: "4K Ultra HD • Thai/Eng Sub & Dub • Private Profile with PIN"
+        }
+      },
+      {
+        platform: "Disney+",
+        title: { lo: "Disney+ Hotstar", th: "Disney+ Hotstar", en: "Disney+ Hotstar" },
+        duration: { lo: "30 ວັນ", th: "30 วัน", en: "30 Days" },
+        price: "45,000 LAK",
+        badge: { lo: "ໜັງ Marvel ຄົບ", th: "หนัง Marvel ครบ", en: "All Marvel Movies" },
+        color: "border-blue-500/50", btn: "bg-blue-600 hover:bg-blue-700",
+        desc: {
+          lo: "ລວມໜັງ Marvel, Star Wars, Pixar ແລະ ຊີຣີເກົາຫຼີດັງ",
+          th: "รวมหนัง Marvel, Star Wars, Pixar และซีรีส์เกาหลีดัง",
+          en: "Includes Marvel, Star Wars, Pixar & hit K-Dramas"
+        }
+      },
+      {
+        platform: "YouTube",
+        title: { lo: "YouTube Premium (ເມວລູກຄ້າ)", th: "YouTube Premium (เมลลูกค้า)", en: "YouTube Premium (Your Email)" },
+        duration: { lo: "30 ວັນ", th: "30 วัน", en: "30 Days" },
+        price: "35,000 LAK",
+        badge: { lo: "ບໍ່ມີໂຄສະນາ", th: "ไม่มีโฆษณา", en: "Ad-Free" },
+        color: "border-rose-500/50", btn: "bg-rose-600 hover:bg-rose-700",
+        desc: {
+          lo: "ເບິ່ງວິດີໂອບໍ່ມີໂຄສະນາ • ປິດໜ້າຈໍຟັງເພງໄດ້ • ລວມ YT Music",
+          th: "ดูวิดีโอไม่มีโฆษณา • ปิดหน้าจอฟังเพลงได้ • รวม YT Music",
+          en: "Ad-free videos • Background play • Includes YouTube Music"
+        }
+      },
+      {
+        platform: "iQIYI",
+        title: { lo: "iQIYI VIP Standard", th: "iQIYI VIP Standard", en: "iQIYI VIP Standard" },
+        duration: { lo: "30 ວັນ", th: "30 วัน", en: "30 Days" },
+        price: "35,000 LAK",
+        badge: { lo: "ຊີຣີຈີນຍອດຮິດ", th: "ซีรีส์จีนยอดฮิต", en: "Top C-Dramas" },
+        color: "border-emerald-500/50", btn: "bg-emerald-600 hover:bg-emerald-700",
+        desc: {
+          lo: "ເບິ່ງຊີຣີຈີນ ແລະ ອະນິເມະກ່ອນໃຜ ພາບຊັດ Full HD ບໍ່ມີໂຄສະນາ",
+          th: "ดูซีรีส์จีนและอนิเมะก่อนใคร ภาพชัด Full HD ไม่มีโฆษณา",
+          en: "Watch Chinese dramas & anime early in Full HD without ads"
+        }
+      }
+    ];
+
+    const MOVIES = [
+      { category: "THAI", title: { lo: "ພີ່ມາກ..ພະຂະໂນງ", th: "พี่มาก..พระโขนง", en: "Pee Mak" }, platform: "Netflix", price: "65,000 LAK", quality: "1080p", img: "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=500&q=80" },
+      { category: "THAI", title: { lo: "ອ້າຍ..ຄົນລອດຫຼໍ່ ບໍ່ແມ່ນຄົນຫຼໍ່", th: "อ้าย..คนหล่อลวง", en: "The Con-Heartist" }, platform: "Netflix", price: "65,000 LAK", quality: "1080p", img: "https://images.unsplash.com/photo-1485846234645-a62644f84728?auto=format&fit=crop&w=500&q=80" },
+      { category: "THAI", title: { lo: "ສະຫຼາດເກມໂກງ", th: "ฉลาดเกมส์โกง", en: "Bad Genius" }, platform: "Netflix", price: "65,000 LAK", quality: "1080p", img: "https://images.unsplash.com/photo-1536440136628-849c177e76a1?auto=format&fit=crop&w=500&q=80" },
+      { category: "THAI", title: { lo: "4 Kings (4 ຄິງສ໌)", th: "4 Kings (4 คิงส์)", en: "4 Kings" }, platform: "Netflix", price: "65,000 LAK", quality: "1080p", img: "https://images.unsplash.com/photo-1509347528160-9a9e33742cdb?auto=format&fit=crop&w=500&q=80" },
+      { category: "THAI", title: { lo: "ຫຼານມ່າ", th: "หลานม่า", en: "How to Make Millions Before Grandma Dies" }, platform: "Netflix", price: "65,000 LAK", quality: "4K HDR", img: "https://images.unsplash.com/photo-1478720568477-152d9b164e26?auto=format&fit=crop&w=500&q=80" },
+      { category: "THAI", title: { lo: "ຮ່າງຊ້ອນແອບ", th: "ร่างซ่อนแอบ", en: "The Prototype" }, platform: "Disney+", price: "45,000 LAK", quality: "1080p", img: "https://images.unsplash.com/photo-1534447677768-be436bb09401?auto=format&fit=crop&w=500&q=80" },
+      { category: "SERIES", title: { lo: "2gether The Series", th: "เพราะเราคู่กัน", en: "2gether The Series" }, platform: "WeTV", price: "35,000 LAK", quality: "1080p", img: "https://images.unsplash.com/photo-1517604931442-7e0c8ed2963c?auto=format&fit=crop&w=500&q=80" },
+      { category: "SERIES", title: { lo: "F4 Thailand", th: "F4 Thailand: หัวใจรักสี่ดวงดาว", en: "F4 Thailand" }, platform: "Viu", price: "30,000 LAK", quality: "1080p", img: "https://images.unsplash.com/photo-1542204165-65bf26472b9b?auto=format&fit=crop&w=500&q=80" },
+      { category: "THAI", title: { lo: "ແຟນເດย์..ແຟນກັນແຄ່ວັນດຽວ", th: "แฟนเดย์..แฟนกันแค่วันเดียว", en: "One Day" }, platform: "Netflix", price: "65,000 LAK", quality: "1080p", img: "https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?auto=format&fit=crop&w=500&q=80" },
+      { category: "THAI", title: { lo: "ລັດດາແລນດ໌", th: "ลัดดาแลนด์", en: "Ladda Land" }, platform: "Netflix", price: "65,000 LAK", quality: "1080p", img: "https://images.unsplash.com/photo-1505686994434-e3cc5abf1330?auto=format&fit=crop&w=500&q=80" },
+      { category: "SERIES", title: { lo: "ບຸບເພສັນນິວາດ", th: "บุพเพสันนิวาส", en: "Love Destiny" }, platform: "Netflix", price: "65,000 LAK", quality: "1080p", img: "https://images.unsplash.com/photo-1514539079130-25950c84af65?auto=format&fit=crop&w=500&q=80" },
+      { category: "SERIES", title: { lo: "ພົມລິຂິດ", th: "พรหมลิขิต", en: "Love Destiny 2" }, platform: "Netflix", price: "65,000 LAK", quality: "4K HDR", img: "https://images.unsplash.com/photo-1626814026160-2237a95fc5a0?auto=format&fit=crop&w=500&q=80" },
+      { category: "THAI", title: { lo: "ສັບປະເຣີ່", th: "สัปเหร่อ", en: "The Undertaker" }, platform: "Netflix", price: "65,000 LAK", quality: "4K HDR", img: "https://images.unsplash.com/photo-1635805737707-575885ab0820?auto=format&fit=crop&w=500&q=80" },
+      { category: "THAI", title: { lo: "ໄທບ້ານ ເດີ ຊີຣີສ໌", th: "ไทบ้าน เดอะ ซีรีส์", en: "Thibaan The Series" }, platform: "WeTV", price: "35,000 LAK", quality: "1080p", img: "https://images.unsplash.com/photo-1536440136628-849c177e76a1?auto=format&fit=crop&w=500&q=80" },
+      { category: "THAI", title: { lo: "ນ້ອງ.ພີ່.ທີ່ຮັກ", th: "น้อง.พี่.ที่รัก", en: "Brother of the Year" }, platform: "Netflix", price: "65,000 LAK", quality: "1080p", img: "https://images.unsplash.com/photo-1485846234645-a62644f84728?auto=format&fit=crop&w=500&q=80" },
+      { category: "INTL", title: { lo: "Avatar: The Way of Water", th: "อวตาร: วิถีแห่งสายน้ำ", en: "Avatar: The Way of Water" }, platform: "Disney+", price: "45,000 LAK", quality: "4K UHD", img: "https://images.unsplash.com/photo-1534447677768-be436bb09401?auto=format&fit=crop&w=500&q=80" },
+      { category: "INTL", title: { lo: "Spider-Man: No Way Home", th: "สไปเดอร์-แมน: โน เวย์ โฮม", en: "Spider-Man: No Way Home" }, platform: "Netflix", price: "65,000 LAK", quality: "4K HDR", img: "https://images.unsplash.com/photo-1635805737707-575885ab0820?auto=format&fit=crop&w=500&q=80" },
+      { category: "INTL", title: { lo: "Dune: Part Two", th: "ดูน: ภาคสอง", en: "Dune: Part Two" }, platform: "HBO", price: "45,000 LAK", quality: "4K UHD", img: "https://images.unsplash.com/photo-1509347528160-9a9e33742cdb?auto=format&fit=crop&w=500&q=80" },
+      { category: "INTL", title: { lo: "The Batman", th: "เดอะ แบทแมน", en: "The Batman" }, platform: "HBO", price: "45,000 LAK", quality: "4K UHD", img: "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=500&q=80" },
+      { category: "INTL", title: { lo: "John Wick: Chapter 4", th: "จอห์น วิค แรงทะลุนรก 4", en: "John Wick: Chapter 4" }, platform: "Netflix", price: "65,000 LAK", quality: "4K HDR", img: "https://images.unsplash.com/photo-1478720568477-152d9b164e26?auto=format&fit=crop&w=500&q=80" },
+      { category: "SERIES", title: { lo: "Wednesday", th: "เวนส์เดย์", en: "Wednesday" }, platform: "Netflix", price: "65,000 LAK", quality: "4K HDR", img: "https://images.unsplash.com/photo-1626814026160-2237a95fc5a0?auto=format&fit=crop&w=500&q=80" },
+      { category: "SERIES", title: { lo: "The Last of Us", th: "เดอะ ลาสต์ ออฟ อัส", en: "The Last of Us" }, platform: "HBO", price: "45,000 LAK", quality: "4K UHD", img: "https://images.unsplash.com/photo-1505686994434-e3cc5abf1330?auto=format&fit=crop&w=500&q=80" },
+      { category: "SERIES", title: { lo: "Loki", th: "โลกิ", en: "Loki" }, platform: "Disney+", price: "45,000 LAK", quality: "4K UHD", img: "https://images.unsplash.com/photo-1514539079130-25950c84af65?auto=format&fit=crop&w=500&q=80" },
+      { category: "INTL", title: { lo: "Deadpool & Wolverine", th: "เดดพูล & วูล์ฟเวอรีน", en: "Deadpool & Wolverine" }, platform: "Disney+", price: "45,000 LAK", quality: "4K UHD", img: "https://images.unsplash.com/photo-1635805737707-575885ab0820?auto=format&fit=crop&w=500&q=80" },
+      { category: "SERIES", title: { lo: "Money Heist", th: "ทรชนคนปล้นโลก", en: "Money Heist" }, platform: "Netflix", price: "65,000 LAK", quality: "4K HDR", img: "https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?auto=format&fit=crop&w=500&q=80" },
+      { category: "SERIES", title: { lo: "Game of Thrones", th: "มหาศึกชิงบัลลังก์", en: "Game of Thrones" }, platform: "HBO", price: "45,000 LAK", quality: "4K UHD", img: "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=500&q=80" },
+      { category: "SERIES", title: { lo: "The Witcher", th: "เดอะ วิทเชอร์", en: "The Witcher" }, platform: "Netflix", price: "65,000 LAK", quality: "4K HDR", img: "https://images.unsplash.com/photo-1534447677768-be436bb09401?auto=format&fit=crop&w=500&q=80" },
+      { category: "INTL", title: { lo: "Top Gun: Maverick", th: "ท็อปกัน มาเวอริค", en: "Top Gun: Maverick" }, platform: "Netflix", price: "65,000 LAK", quality: "4K HDR", img: "https://images.unsplash.com/photo-1478720568477-152d9b164e26?auto=format&fit=crop&w=500&q=80" },
+      { category: "INTL", title: { lo: "Inception", th: "จิตพิฆาตโลก", en: "Inception" }, platform: "HBO", price: "45,000 LAK", quality: "1080p", img: "https://images.unsplash.com/photo-1536440136628-849c177e76a1?auto=format&fit=crop&w=500&q=80" },
+      { category: "INTL", title: { lo: "Interstellar", th: "ทะยานดาวกู้โลก", en: "Interstellar" }, platform: "HBO", price: "45,000 LAK", quality: "4K UHD", img: "https://images.unsplash.com/photo-1509347528160-9a9e33742cdb?auto=format&fit=crop&w=500&q=80" },
+      { category: "INTL", title: { lo: "Guardians of the Galaxy Vol. 3", th: "รวมพันธุ์นักสู้พิทักษ์จักรวาล 3", en: "Guardians of the Galaxy Vol. 3" }, platform: "Disney+", price: "45,000 LAK", quality: "4K UHD", img: "https://images.unsplash.com/photo-1517604931442-7e0c8ed2963c?auto=format&fit=crop&w=500&q=80" },
+      { category: "INTL", title: { lo: "The Flash", th: "เดอะ แฟลช", en: "The Flash" }, platform: "HBO", price: "45,000 LAK", quality: "4K UHD", img: "https://images.unsplash.com/photo-1542204165-65bf26472b9b?auto=format&fit=crop&w=500&q=80" },
+      { category: "INTL", title: { lo: "Barbie", th: "บาร์บี้", en: "Barbie" }, platform: "HBO", price: "45,000 LAK", quality: "4K UHD", img: "https://images.unsplash.com/photo-1485846234645-a62644f84728?auto=format&fit=crop&w=500&q=80" },
+      { category: "INTL", title: { lo: "Oppenheimer", th: "ออปเพนไฮเมอร์", en: "Oppenheimer" }, platform: "Netflix", price: "65,000 LAK", quality: "4K HDR", img: "https://images.unsplash.com/photo-1505686994434-e3cc5abf1330?auto=format&fit=crop&w=500&q=80" },
+      { category: "SERIES", title: { lo: "Sherlock", th: "เชอร์ล็อก", en: "Sherlock" }, platform: "Netflix", price: "65,000 LAK", quality: "1080p", img: "https://images.unsplash.com/photo-1514539079130-25950c84af65?auto=format&fit=crop&w=500&q=80" },
+      { category: "INTL", title: { lo: "Avengers: Endgame", th: "อเวนเจอร์ส: เผด็จศึก", en: "Avengers: Endgame" }, platform: "Disney+", price: "45,000 LAK", quality: "4K UHD", img: "https://images.unsplash.com/photo-1635805737707-575885ab0820?auto=format&fit=crop&w=500&q=80" },
+      { category: "SERIES", title: { lo: "House of the Dragon", th: "ตระกูลแห่งมังกร", en: "House of the Dragon" }, platform: "HBO", price: "45,000 LAK", quality: "4K UHD", img: "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=500&q=80" },
+      { category: "SERIES", title: { lo: "Queen of Tears", th: "ราชินีแห่งน้ำตา", en: "Queen of Tears" }, platform: "Netflix", price: "65,000 LAK", quality: "4K HDR", img: "https://images.unsplash.com/photo-1536440136628-849c177e76a1?auto=format&fit=crop&w=500&q=80" },
+      { category: "SERIES", title: { lo: "Lovely Runner", th: "ข้ามเวลามาเซฟเมน", en: "Lovely Runner" }, platform: "Viu", price: "30,000 LAK", quality: "1080p", img: "https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?auto=format&fit=crop&w=500&q=80" },
+      { category: "SERIES", title: { lo: "The Glory", th: "เดอะ กลอรี่", en: "The Glory" }, platform: "Netflix", price: "65,000 LAK", quality: "4K HDR", img: "https://images.unsplash.com/photo-1509347528160-9a9e33742cdb?auto=format&fit=crop&w=500&q=80" },
+      { category: "SERIES", title: { lo: "All of Us Are Dead", th: "มัธยมซอมบี้", en: "All of Us Are Dead" }, platform: "Netflix", price: "65,000 LAK", quality: "4K HDR", img: "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=500&q=80" },
+      { category: "SERIES", title: { lo: "Alchemy of Souls", th: "เล่นแร่แปรวิญญาณ", en: "Alchemy of Souls" }, platform: "Netflix", price: "65,000 LAK", quality: "4K HDR", img: "https://images.unsplash.com/photo-1534447677768-be436bb09401?auto=format&fit=crop&w=500&q=80" },
+      { category: "SERIES", title: { lo: "Hidden Love", th: "แอบรักให้เธอรู้", en: "Hidden Love" }, platform: "YouTube", price: "35,000 LAK", quality: "1080p", img: "https://images.unsplash.com/photo-1517604931442-7e0c8ed2963c?auto=format&fit=crop&w=500&q=80" },
+      { category: "SERIES", title: { lo: "The Untamed", th: "ปรมาจารย์ลัทธิมาร", en: "The Untamed" }, platform: "WeTV", price: "35,000 LAK", quality: "1080p", img: "https://images.unsplash.com/photo-1542204165-65bf26472b9b?auto=format&fit=crop&w=500&q=80" },
+      { category: "SERIES", title: { lo: "My Journey to You", th: "เหนือเมฆาชะตาลิขิต", en: "My Journey to You" }, platform: "iQIYI", price: "35,000 LAK", quality: "1080p", img: "https://images.unsplash.com/photo-1485846234645-a62644f84728?auto=format&fit=crop&w=500&q=80" },
+      { category: "SERIES", title: { lo: "Love Between Fairy and Devil", th: "ของรักของข้า", en: "Love Between Fairy and Devil" }, platform: "iQIYI", price: "35,000 LAK", quality: "1080p", img: "https://images.unsplash.com/photo-1536440136628-849c177e76a1?auto=format&fit=crop&w=500&q=80" },
+      { category: "SERIES", title: { lo: "Stranger Things", th: "สเตรนเจอร์ ธิงส์", en: "Stranger Things" }, platform: "Netflix", price: "65,000 LAK", quality: "4K HDR", img: "https://images.unsplash.com/photo-1626814026160-2237a95fc5a0?auto=format&fit=crop&w=500&q=80" },
+      { category: "ANIME", title: { lo: "Demon Slayer", th: "ดาบพิฆาตอสูร", en: "Demon Slayer" }, platform: "Netflix", price: "65,000 LAK", quality: "4K HDR", img: "https://images.unsplash.com/photo-1626814026160-2237a95fc5a0?auto=format&fit=crop&w=500&q=80" },
+      { category: "ANIME", title: { lo: "Jujutsu Kaisen", th: "มหาเวทย์ผนึกมาร", en: "Jujutsu Kaisen" }, platform: "iQIYI", price: "35,000 LAK", quality: "1080p", img: "https://images.unsplash.com/photo-1635805737707-575885ab0820?auto=format&fit=crop&w=500&q=80" },
+      { category: "ANIME", title: { lo: "One Piece", th: "วันพีซ", en: "One Piece" }, platform: "Netflix", price: "65,000 LAK", quality: "4K HDR", img: "https://images.unsplash.com/photo-1478720568477-152d9b164e26?auto=format&fit=crop&w=500&q=80" },
+      { category: "ANIME", title: { lo: "Spy x Family", th: "สปาย x แฟมิลี", en: "Spy x Family" }, platform: "Netflix", price: "65,000 LAK", quality: "1080p", img: "https://images.unsplash.com/photo-1505686994434-e3cc5abf1330?auto=format&fit=crop&w=500&q=80" },
+      { category: "ANIME", title: { lo: "Your Name", th: "หลับตาฝัน ถึงชื่อเธอ", en: "Your Name" }, platform: "Netflix", price: "65,000 LAK", quality: "1080p", img: "https://images.unsplash.com/photo-1514539079130-25950c84af65?auto=format&fit=crop&w=500&q=80" },
+      { category: "ANIME", title: { lo: "Suzume", th: "การผนึกประตูของซุซุเมะ", en: "Suzume" }, platform: "Netflix", price: "65,000 LAK", quality: "4K HDR", img: "https://images.unsplash.com/photo-1536440136628-849c177e76a1?auto=format&fit=crop&w=500&q=80" },
+      { category: "ANIME", title: { lo: "Solo Leveling", th: "โซโล เลเวลลิ่ง", en: "Solo Leveling" }, platform: "iQIYI", price: "35,000 LAK", quality: "1080p", img: "https://images.unsplash.com/photo-1509347528160-9a9e33742cdb?auto=format&fit=crop&w=500&q=80" },
+      { category: "ANIME", title: { lo: "Soul Land", th: "จอมยุทธ์ภูตถังซาน", en: "Soul Land" }, platform: "WeTV", price: "35,000 LAK", quality: "1080p", img: "https://images.unsplash.com/photo-1534447677768-be436bb09401?auto=format&fit=crop&w=500&q=80" }
+    ];
+
+    let currentLang = "lo";
+    let currentPlatform = "ALL";
+    let currentCategory = "ALL";
+    let selectedOrder = { name: "", price: "" };
+
+    function setLanguage(lang) {
+      currentLang = lang;
+      const t = TRANSLATIONS[lang];
+
+      ["lo", "th", "en"].forEach(l => {
+        const btn = document.getElementById(`lang-${l}`);
+        btn.className = l === lang
+          ? "px-2.5 py-1 rounded-full bg-red-600 text-white transition"
+          : "px-2.5 py-1 rounded-full text-slate-400 hover:text-white transition";
+      });
+
+      document.getElementById("search-input").placeholder = t.searchPlaceholder;
+      document.getElementById("nav-support-btn").innerText = t.supportBtn;
+      document.getElementById("hero-badge").innerText = t.heroBadge;
+      document.getElementById("hero-title-1").innerText = t.heroTitle1;
+      document.getElementById("hero-title-2").innerText = t.heroTitle2;
+      document.getElementById("hero-subtitle").innerText = t.heroSubtitle;
+      document.getElementById("hero-btn-movies").innerText = t.heroBtnMovies;
+      document.getElementById("hero-btn-packages").innerText = t.heroBtnPackages;
+      document.getElementById("platform-section-title").innerText = t.platformTitle;
+      document.getElementById("category-section-title").innerText = t.categoryTitle;
+      document.getElementById("movies-section-title").innerText = t.moviesTitle;
+      document.getElementById("empty-title").innerText = t.emptyTitle;
+      document.getElementById("empty-desc").innerText = t.emptyDesc;
+      document.getElementById("packages-section-title").innerText = t.packagesTitle;
+      document.getElementById("packages-section-desc").innerText = t.packagesDesc;
+      document.getElementById("footer-text").innerText = t.footerText;
+      document.getElementById("modal-step-badge").innerText = t.modalStep;
+      document.getElementById("modal-scan-text").innerText = `${t.modalScan} (${SHOP_CONFIG.bankName})`;
+      document.getElementById("modal-copy-btn").innerText = t.modalCopy;
+      document.getElementById("modal-contact-label").innerText = t.modalContactLabel;
+      document.getElementById("modal-whatsapp-btn").innerText = t.modalWhatsappBtn;
+
+      renderAdminStatus();
+      renderTabs();
+      renderCategories();
+      renderMovies();
+      renderPackages();
+    }
+
+    function renderAdminStatus() {
+      const t = TRANSLATIONS[currentLang];
+      const badge = document.getElementById("admin-status-badge");
+      if (SHOP_CONFIG.isAdminAwake) {
+        badge.innerText = t.adminAwake;
+        badge.className = "text-xs font-bold text-green-400";
+      } else {
+        badge.innerText = t.adminAsleep;
+        badge.className = "text-xs font-bold text-amber-400";
+      }
+    }
+
+    function renderTabs() {
+      const t = TRANSLATIONS[currentLang];
+      const container = document.getElementById("platform-tabs");
+      container.innerHTML = PLATFORMS.map(p => {
+        const isActive = currentPlatform === p.id;
+        const label = p.id === "ALL" ? t.allTab : p.name;
+        return `
+          <button
+            onclick="selectPlatform('${p.id}')"
+            class="px-4 py-2 rounded-full text-sm font-bold whitespace-nowrap transition border ${
+              isActive
+                ? `${p.color} text-white border-transparent shadow-lg`
+                : "bg-slate-900 text-slate-300 border-slate-800 hover:border-slate-600"
+            }"
+          >
+            ${label}
+          </button>
+        `;
+      }).join("");
+    }
+
+    function renderCategories() {
+      const t = TRANSLATIONS[currentLang];
+      const container = document.getElementById("category-tabs");
+      container.innerHTML = CATEGORIES.map(c => {
+        const isActive = currentCategory === c.id;
+        return `
+          <button
+            onclick="selectCategory('${c.id}')"
+            class="px-3.5 py-1.5 rounded-xl text-xs md:text-sm font-bold whitespace-nowrap transition border ${
+              isActive
+                ? `${c.color} border-transparent shadow-md`
+                : "bg-slate-900 text-slate-300 border-slate-800 hover:border-slate-600"
+            }"
+          >
+            ${t.categories[c.id]}
+          </button>
+        `;
+      }).join("");
+    }
+
+    function renderMovies() {
+      const t = TRANSLATIONS[currentLang];
+      const query = document.getElementById("search-input").value.toLowerCase().trim();
+      const filtered = MOVIES.filter(m => {
+        const matchPlatform = currentPlatform === "ALL" || m.platform === currentPlatform;
+        const matchCategory = currentCategory === "ALL" || m.category === currentCategory;
+        const matchSearch =
+          m.title.lo.toLowerCase().includes(query) ||
+          m.title.th.toLowerCase().includes(query) ||
+          m.title.en.toLowerCase().includes(query) ||
+          m.platform.toLowerCase().includes(query);
+        return matchPlatform && matchCategory && matchSearch;
+      });
+
+      document.getElementById("movie-count").innerText = t.showingCount(filtered.length);
+      const grid = document.getElementById("movie-grid");
+      const empty = document.getElementById("empty-state");
+
+      if (filtered.length === 0) {
+        grid.innerHTML = "";
+        empty.classList.remove("hidden");
+        return;
+      }
+
+      empty.classList.add("hidden");
+      grid.innerHTML = filtered.map(m => {
+        const movieTitle = m.title[currentLang];
+        const catLabel = t.categories[m.category] || "";
+        return `
+          <div class="group bg-slate-900 rounded-2xl overflow-hidden border border-slate-800 hover:border-red-500/60 transition flex flex-col justify-between shadow-lg">
+            <div>
+              <div class="relative aspect-[2/3] overflow-hidden bg-slate-800">
+                <img src="${m.img}" alt="${movieTitle}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
+                <span class="absolute top-2.5 left-2.5 bg-black/80 backdrop-blur-md text-amber-400 text-xs font-extrabold px-2.5 py-1 rounded-lg border border-white/10">
+                  ${m.platform}
+                </span>
+                <span class="absolute top-2.5 right-2.5 bg-slate-950/80 text-slate-200 text-[10px] font-bold px-2 py-0.5 rounded border border-white/10">
+                  ${catLabel}
+                </span>
+                <span class="absolute bottom-2.5 right-2.5 bg-red-600/90 text-white text-[11px] font-bold px-2 py-0.5 rounded">
+                  ${m.quality}
+                </span>
+              </div>
+              <div class="p-3.5">
+                <h3 class="font-bold text-sm md:text-base line-clamp-2 text-slate-100">${movieTitle}</h3>
+                <p class="text-xs text-slate-400 mt-1.5">${t.topupStart} ${m.platform} ${t.startFrom}</p>
+                <p class="text-base font-extrabold text-green-400">${m.price}</p>
+              </div>
+            </div>
+            <div class="px-3.5 pb-3.5">
+              <button
+                onclick="openCheckout('${m.platform} (${movieTitle})', '${m.price}')"
+                class="w-full py-2 bg-slate-800 hover:bg-red-600 text-white text-xs md:text-sm font-bold rounded-xl transition"
+              >
+                ${t.orderMovieBtn}
+              </button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderPackages() {
+      const t = TRANSLATIONS[currentLang];
+      const grid = document.getElementById("package-grid");
+      grid.innerHTML = PACKAGES.map(pkg => {
+        const pkgTitle = pkg.title[currentLang];
+        const pkgDuration = pkg.duration[currentLang];
+        const pkgBadge = pkg.badge[currentLang];
+        const pkgDesc = pkg.desc[currentLang];
+        return `
+          <div class="bg-slate-900 rounded-2xl p-5 border ${pkg.color} flex flex-col justify-between shadow-lg">
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <span class="text-xs font-extrabold uppercase tracking-wider text-slate-400">${pkg.platform}</span>
+                <span class="bg-slate-800 text-amber-400 text-[11px] font-bold px-2.5 py-0.5 rounded-full">${pkgBadge}</span>
+              </div>
+              <h3 class="text-lg font-extrabold text-white">${pkgTitle}</h3>
+              <div class="my-3">
+                <span class="text-2xl font-extrabold text-green-400">${pkg.price}</span>
+                <span class="text-xs text-slate-400"> / ${pkgDuration}</span>
+              </div>
+              <p class="text-xs text-slate-400 leading-relaxed mb-5">${pkgDesc}</p>
+            </div>
+            <button
+              onclick="openCheckout('${pkgTitle} (${pkgDuration})', '${pkg.price}')"
+              class="w-full py-2.5 ${pkg.btn} text-white font-bold text-sm rounded-xl transition shadow-md"
+            >
+              ${t.orderPkgBtn}
+            </button>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function selectPlatform(platformId) {
+      currentPlatform = platformId;
+      renderTabs();
+      renderMovies();
+    }
+
+    function selectCategory(catId) {
+      currentCategory = catId;
+      renderCategories();
+      renderMovies();
+    }
+
+    function handleSearch() {
+      renderMovies();
+    }
+
+    function openCheckout(itemName, itemPrice) {
+      selectedOrder = { name: itemName, price: itemPrice };
+      document.getElementById("modal-item-name").innerText = itemName;
+      document.getElementById("modal-item-price").innerText = itemPrice;
+      document.getElementById("qr-image").src = SHOP_CONFIG.qrCodeUrl;
+      document.getElementById("bank-account-text").innerText = `${SHOP_CONFIG.bankName}: ${SHOP_CONFIG.accountName} | ${SHOP_CONFIG.accountNumber}`;
+      document.getElementById("checkout-modal").classList.remove("hidden");
+    }
+
+    function closeModal() {
+      document.getElementById("checkout-modal").classList.add("hidden");
+    }
+
+    function copyAccount() {
+      const t = TRANSLATIONS[currentLang];
+      navigator.clipboard.writeText(SHOP_CONFIG.accountNumber);
+      alert(t.modalCopiedAlert + SHOP_CONFIG.accountNumber);
+    }
+
+    function sendToWhatsApp() {
+      const t = TRANSLATIONS[currentLang];
+      const contact = document.getElementById("customer-contact").value.trim() || "-";
+      const statusText = SHOP_CONFIG.isAdminAwake ? t.waStatusAwake : t.waStatusAsleep;
+
+      const text = `${statusText}\n` +
+                   `📦 Order: ${selectedOrder.name}\n` +
+                   `💰 Price: ${selectedOrder.price}\n` +
+                   `📱 Contact: ${contact}`;
+      const url = `https://wa.me/${SHOP_CONFIG.whatsappNumber}?text=${encodeURIComponent(text)}`;
+      window.open(url, "_blank");
+    }
+
+    function openSupport() {
+      const t = TRANSLATIONS[currentLang];
+      const statusText = SHOP_CONFIG.isAdminAwake ? t.waStatusAwake : t.waStatusAsleep;
+      const url = `https://wa.me/${SHOP_CONFIG.whatsappNumber}?text=${encodeURIComponent(statusText + "\nHello Admin!")}`;
+      window.open(url, "_blank");
+    }
+
+    setLanguage("lo");
+  </script>
+</body>
+</html>
